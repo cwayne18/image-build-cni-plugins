@@ -1,6 +1,8 @@
 ARG BCI_IMAGE=registry.suse.com/bci/bci-nano:16.0
 ARG GO_IMAGE=rancher/hardened-build-base:v1.27.4b2
-ARG GOEXPERIMENT=boringcrypto
+# GOFIPS140 selects the CMVP-validated Go Cryptographic Module, enabling
+# FIPS 140-3 mode by default (replaces GOEXPERIMENT=boringcrypto).
+ARG GOFIPS140=certified
 
 # Image that provides cross compilation tooling.
 FROM --platform=$BUILDPLATFORM rancher/mirrored-tonistiigi-xx:1.6.1 AS xx
@@ -19,7 +21,7 @@ FROM base_builder AS cni_plugins_builder
 ARG TAG
 ARG FLANNEL_TAG=v1.10.0-flannel1
 ARG BOND_COMMIT=acd2442a8e571da4b012b645c752e2dc399a4a4e
-ARG GOEXPERIMENT
+ARG GOFIPS140
 COPY go-mod-overrides /go-mod-overrides
 #clone and get dependencies
 RUN git clone --depth=1 https://github.com/containernetworking/plugins.git $GOPATH/src/github.com/containernetworking/plugins && \
